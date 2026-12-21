@@ -32,8 +32,8 @@ TEXT = {
     ),
     "timing": (
         "**Most missing nuclear is missing when it matters least.** Planned outages are scheduled for spring "
-        "and autumn, when Ontario needs the least power and prices are lowest. Nuclear capability is at its "
-        "lowest in March, April, May and October, the same months demand is lowest. It is at its highest in "
+        "and autumn, when Ontario needs the least power. Nuclear capability is at its "
+        "lowest in March, April, May and October, all months when demand is below average. It is at its highest in "
         "January, July and August, when demand peaks. So the reactors are mostly away in the quiet months. "
         "It is like a shop closing for repairs on the slowest days of the year: the repairs are real, but few "
         "customers notice."
@@ -70,7 +70,7 @@ TEXT = {
         "roughly **\\${cost_per_hour:,.0f} an hour** of extra wholesale cost. That is on the order of "
         "**\\${cost_million_per_year:,.0f} million a year**. Spread over all of Ontario that is small, and it "
         "is the wholesale price only. **One question is still open: I have not tested the Global Adjustment.** "
-        "Most of what Ontarians pay for electricity is a fixed charge outside the hourly price, and it pays "
+        "Most of what Ontarians pay for electricity is a charge outside the hourly price, and it pays "
         "generators, nuclear included, whether or not the hourly price is high. Testing that needs IESO's "
         "Global Adjustment data, which this project does not have yet. So these numbers cannot say what "
         "outages do to your bill."

@@ -21,7 +21,7 @@ st.set_page_config(page_title="ontario nuclear outages", layout="wide")
 st.html("""<style>
 a:hover, a:hover *, summary:hover, summary:hover *, button:hover, button:hover *,
 [role="tab"]:hover, [role="tab"]:hover *, [role="option"]:hover, [role="option"]:hover * { color: #e5484d !important; }
-button:hover, [data-baseweb="select"]:hover > div, [data-baseweb="input"]:hover { border-color: #e5484d !important; }
+button:hover, [data-testid="stSelectbox"] [role="group"]:hover, [data-testid="stTextInputRootElement"]:hover { border-color: #e5484d !important; }
 .anchor { scroll-margin-top: 5rem; }
 </style>""")
 
@@ -379,7 +379,7 @@ with st.expander("How to read this page"):
 """)
     with method:
         st.markdown("""
-1. Every hour, each unit is marked **off** if its capability is 0 MW or missing.
+1. Every hour, each unit is marked **off** if its capability is 0 MW. (A missing value counts as unknown, not off.)
 2. Back-to-back off hours are grouped into one stretch.
 3. Stretches shorter than **24 h** are dropped (mostly brief trips or data glitches).
 4. Each stretch left is one **outage**: first off hour = start, last off hour = end.
@@ -623,8 +623,9 @@ if gap.empty:
     if o.started_before_data or o.start_ts - dt.timedelta(days=14) < energy_daily.day.min():
         reason = ("it started before (or within 14 days of) the start of the data in May 2019, so there "
                   "are no 14 days beforehand to compare against")
-    elif o.duration_days < 7:
-        reason = f"it lasted {o.duration_days} days, under the 7-day minimum"
+    elif o.duration_h < 7 * 24:
+        # cut (not rounded) to one decimal, so 167 hours reads 6.9 days and never "7.0 days, under 7"
+        reason = f"it lasted {o.duration_h * 10 // 24 / 10} days, under the 7-day minimum"
     else:
         reason = ("the reactor wasn't producing much in the 14 days before (it lost under 200 MW on average), "
                   "usually because it had only just restarted from an earlier outage")
@@ -878,7 +879,7 @@ st.markdown(
 )
 by_unit, durations, _ = query_all("18")
 bands, _ = query_all("20")
-budget, _, _ = query_all("21")
+budget, _, near = query_all("21")
 fleet = by_unit[by_unit.unit == "FLEET"].iloc[0]
 station = by_unit.set_index("unit").outages_per_operating_year
 fleet_budget = budget[budget.unit == "FLEET"].iloc[0]
@@ -921,16 +922,18 @@ figure(
 st.markdown(f"**Reactors make what they say they can make.** When a reactor reports it can make, say, 800 MW, it "
             f"makes almost exactly that: **{fleet_budget.capability_utilisation_pct:.1f}%** of what was offered, "
             "across all reactors and years. So nearly all lost power comes from reactors saying they can't run "
-            "(off or partly off), not from reactors that could run but didn't. The little that is lost mostly "
-            "happens in the hours right around a shutdown or restart.")
+            "(off or partly off), not from reactors that could run but didn't. The little that is lost bunches "
+            "up around shutdowns and restarts: the 24 hours either side of being off are only "
+            f"{near.pct_operating_hours_near_outage.iloc[0]:.0f}% of running hours, but hold "
+            f"{near.pct_shortfall_near_outage.iloc[0]:.0f}% of it.")
 
 bruce_night = con.sql("""
     SELECT hour(timestamp) AS hour,
            100 * count(*) FILTER (WHERE state = 'UNDER_OUTPUT')
                / count(*) FILTER (WHERE state NOT IN ('OFFLINE', 'UNKNOWN')) AS pct
     FROM unit_hours WHERE plant = 'Bruce' GROUP BY 1 ORDER BY 1""").df()
-st.markdown("**Bruce turns down at night.** \"Could run but made less\" happens almost only at Bruce, mostly between "
-            "midnight and 4 a.m., mostly in May and June, and much more in 2019–2020 than since. That fits Bruce "
+st.markdown("**Bruce turns down at night.** \"Could run but made less\" happens almost only at Bruce, most often "
+            "around 4 a.m., mostly in May and June, and much more in 2019–2020 than since. That fits Bruce "
             "lowering output at night when Ontario has more power than it needs (spring runoff fills the dams and "
             "few people are using power). Bruce can cut each reactor by about 300 MW at times like that "
             f"{src('ieso_2018')}. The data shows *when* it happens, not *why*, so this is a likely "

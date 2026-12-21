@@ -77,6 +77,7 @@ To rebuild everything from scratch:
 python scripts/ingest.py       # download + clean the IESO data again (for newer data)
 python scripts/build_db.py     # build data/nuclear.duckdb
 python tests/test_events.py    # small made-up test cases for the outage and reactor-label queries
+python tests/test_app.py       # runs the dashboard headless and checks one outage's wording
 python scripts/goal5_report.py # regenerate the Goal 5 milestone 1 report
 python scripts/research_report.py # regenerate the milestone 2-5 and Goal 3.5 reports
 python scripts/quant_models.py   # the walk-forward forecasting models (run after research_report.py)

@@ -23,7 +23,7 @@ TEXT = {
         "of maneuvers turn down a single reactor. Yet maneuvers with two or more reactors account for "
         "{pct_energy_multi:.0f}% of all the energy given up, because several reactors are cut at once. "
         "On {n_all_eight:.0f} occasions, all eight Bruce reactors turned down together. The biggest cut reached "
-        "{biggest_peak_mw:,.0f} MW in a single hour, about two and a half reactors' worth. In total, "
+        "{biggest_peak_mw:,.0f} MW in a single hour, about three reactors' worth. In total, "
         "Bruce made about {gwh_not_made:,.0f} GWh less than it offered in these maneuvers."
     ),
     "conditions": (
